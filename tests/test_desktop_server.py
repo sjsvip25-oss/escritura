@@ -35,3 +35,25 @@ def test_settings_are_written_atomically(monkeypatch, tmp_path):
     result = json.loads((tmp_path / "config" / "server-settings.json").read_text(encoding="utf-8"))
     assert result["data_dir"] == str(selected.resolve())
     assert not (tmp_path / "config" / "server-settings.tmp").exists()
+
+
+def test_frozen_runtime_finds_bundled_tesseract(monkeypatch, tmp_path):
+    runtime = tmp_path / "_internal"
+    ocr_dir = runtime / "tesseract"
+    ocr_dir.mkdir(parents=True)
+    binary = ocr_dir / "tesseract.exe"
+    binary.write_bytes(b"test-binary")
+    monkeypatch.setattr(desktop_server.sys, "frozen", True, raising=False)
+    monkeypatch.setattr(desktop_server.sys, "_MEIPASS", str(runtime), raising=False)
+    assert desktop_server.bundled_tesseract() == binary
+
+
+def test_source_runtime_finds_packaged_tesseract(monkeypatch, tmp_path):
+    project = tmp_path / "project"
+    ocr_dir = project / "packaging" / "tesseract"
+    ocr_dir.mkdir(parents=True)
+    binary = ocr_dir / "tesseract.exe"
+    binary.write_bytes(b"test-binary")
+    monkeypatch.setattr(desktop_server.sys, "frozen", False, raising=False)
+    monkeypatch.setattr(desktop_server, "__file__", str(project / "desktop_server.py"))
+    assert desktop_server.bundled_tesseract() == binary
