@@ -6,7 +6,9 @@ on:
     branches:
       - feature/windows-server-installer
     paths:
-      - "desktop_server.py"
+      - "**/*.py"
+      - "tests/**"
+      - "docs/WINDOWS_SERVER_DISTRIBUTION.md"
       - "run_phase2.py"
       - "packaging/**"
       - ".github/workflows/windows-server-build.yml"
