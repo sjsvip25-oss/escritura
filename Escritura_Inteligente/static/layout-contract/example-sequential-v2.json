@@ -1,0 +1,55 @@
+{
+  "schema_version": 2,
+  "version": 1,
+  "identification": {
+    "markers": [
+      "BANCO MODELO EXEMPLO",
+      "EXTRATO DE CONTA"
+    ],
+    "match_mode": "all",
+    "search_lines": 30
+  },
+  "period": {
+    "prefix": "PERIODO:",
+    "separator": "a",
+    "date_format": "dd/MM/yyyy",
+    "max_days": 366
+  },
+  "money": {
+    "decimal_separator": ",",
+    "thousands_separator": ".",
+    "currency_symbols": [
+      "R$"
+    ],
+    "negative_style": "leading_or_parentheses",
+    "allow_dc_suffix": true
+  },
+  "id": "modelo_sequencial",
+  "bank": "Banco Modelo — Sequencial",
+  "mode": "sequential_records",
+  "sequence": {
+    "date_format": "dd/MM/yyyy",
+    "opening_labels": [
+      "SALDO ANTERIOR"
+    ],
+    "closing_labels": [
+      "SALDO FINAL"
+    ],
+    "ignore_labels": [
+      "SALDO DO DIA"
+    ],
+    "table_header_markers": [
+      "Data",
+      "Histórico",
+      "Valor"
+    ],
+    "reference_policy": "first_line_description_rest_reference",
+    "description_policy": "same_line_or_next_line",
+    "max_description_lines": 3,
+    "max_reference_lines": 6,
+    "balance_required": true,
+    "order_policy": "source",
+    "opening_before_period_days": 1,
+    "date_regression": "warn"
+  }
+}

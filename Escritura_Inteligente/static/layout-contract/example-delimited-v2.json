@@ -1,0 +1,56 @@
+{
+  "schema_version": 2,
+  "version": 1,
+  "identification": {
+    "markers": [
+      "BANCO MODELO EXEMPLO",
+      "EXTRATO DE CONTA"
+    ],
+    "match_mode": "all",
+    "search_lines": 30
+  },
+  "period": {
+    "prefix": "PERIODO:",
+    "separator": "a",
+    "date_format": "dd/MM/yyyy",
+    "max_days": 366
+  },
+  "money": {
+    "decimal_separator": ",",
+    "thousands_separator": ".",
+    "currency_symbols": [
+      "R$"
+    ],
+    "negative_style": "leading_or_parentheses",
+    "allow_dc_suffix": true
+  },
+  "id": "modelo_delimitado",
+  "bank": "Banco Modelo — Delimitado",
+  "mode": "delimited_rows",
+  "table": {
+    "header": "Data | Histórico | Documento | Valor | Saldo",
+    "header_markers": [
+      "Data",
+      "Histórico",
+      "Documento",
+      "Valor",
+      "Saldo"
+    ],
+    "columns": [
+      "date",
+      "description",
+      "reference",
+      "amount",
+      "balance"
+    ],
+    "date_format": "dd/MM/yyyy",
+    "amount_mode": "signed",
+    "order": "source",
+    "opening_prefix": "SALDO INICIAL:",
+    "closing_prefix": "SALDO FINAL:",
+    "separator": "|",
+    "balance_required": true,
+    "opening_before_period_days": 1,
+    "date_regression": "warn"
+  }
+}

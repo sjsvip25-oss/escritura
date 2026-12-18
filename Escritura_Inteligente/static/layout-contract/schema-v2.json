@@ -1,0 +1,595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Escritura Inteligente — Portable Bank Layout v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "version",
+    "bank",
+    "identification",
+    "mode",
+    "period",
+    "money"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{2,63}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "bank": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "identification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "markers",
+        "match_mode",
+        "search_lines"
+      ],
+      "properties": {
+        "markers": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "match_mode": {
+          "enum": [
+            "all",
+            "any"
+          ]
+        },
+        "search_lines": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 100
+        }
+      }
+    },
+    "mode": {
+      "enum": [
+        "sequential_records",
+        "delimited_rows",
+        "fixed_width_rows",
+        "visual_columns"
+      ]
+    },
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prefix",
+        "separator",
+        "date_format",
+        "max_days"
+      ],
+      "properties": {
+        "prefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "separator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "date_format": {
+          "enum": [
+            "dd/MM/yyyy",
+            "dd/MM/yy",
+            "yyyy-MM-dd",
+            "dd.MM.yyyy",
+            "MM/dd/yyyy"
+          ]
+        },
+        "max_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 730
+        }
+      }
+    },
+    "money": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decimal_separator",
+        "thousands_separator",
+        "currency_symbols",
+        "negative_style",
+        "allow_dc_suffix"
+      ],
+      "properties": {
+        "decimal_separator": {
+          "enum": [
+            ",",
+            "."
+          ]
+        },
+        "thousands_separator": {
+          "enum": [
+            ",",
+            ".",
+            " ",
+            "",
+            "none"
+          ]
+        },
+        "currency_symbols": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
+          }
+        },
+        "negative_style": {
+          "enum": [
+            "leading",
+            "trailing",
+            "parentheses",
+            "leading_or_parentheses",
+            "leading_or_trailing",
+            "all"
+          ]
+        },
+        "allow_dc_suffix": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opening_labels",
+        "closing_labels",
+        "ignore_labels",
+        "table_header_markers",
+        "reference_policy",
+        "description_policy",
+        "max_description_lines",
+        "max_reference_lines",
+        "balance_required",
+        "order_policy",
+        "opening_before_period_days",
+        "date_regression"
+      ],
+      "properties": {
+        "date_format": {
+          "enum": [
+            "dd/MM/yyyy",
+            "dd/MM/yy",
+            "yyyy-MM-dd",
+            "dd.MM.yyyy",
+            "MM/dd/yyyy",
+            "dd/MM"
+          ]
+        },
+        "opening_labels": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "closing_labels": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "ignore_labels": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "table_header_markers": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "reference_policy": {
+          "enum": [
+            "collect_non_money_lines",
+            "none",
+            "first_line_description_rest_reference"
+          ]
+        },
+        "description_policy": {
+          "enum": [
+            "same_line_or_next_line"
+          ]
+        },
+        "max_description_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "max_reference_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "balance_required": {
+          "type": "boolean"
+        },
+        "order_policy": {
+          "enum": [
+            "source",
+            "ascending",
+            "descending"
+          ]
+        },
+        "opening_before_period_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "date_regression": {
+          "enum": [
+            "warn",
+            "block"
+          ]
+        },
+        "inline_money": {
+          "enum": [
+            "none",
+            "currency_tokens"
+          ]
+        },
+        "checkpoints_required": {
+          "type": "boolean"
+        }
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "columns",
+        "date_format",
+        "amount_mode",
+        "order",
+        "opening_prefix",
+        "closing_prefix"
+      ],
+      "properties": {
+        "header": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 8,
+          "items": {
+            "enum": [
+              "date",
+              "description",
+              "amount",
+              "balance",
+              "direction",
+              "debit",
+              "credit",
+              "reference",
+              "counterparty"
+            ]
+          }
+        },
+        "date_format": {
+          "enum": [
+            "dd/MM/yyyy",
+            "dd/MM/yy",
+            "yyyy-MM-dd",
+            "dd.MM.yyyy",
+            "MM/dd/yyyy",
+            "dd/MM"
+          ]
+        },
+        "amount_mode": {
+          "enum": [
+            "signed",
+            "suffix_dc",
+            "direction",
+            "split"
+          ]
+        },
+        "order": {
+          "enum": [
+            "ascending",
+            "descending",
+            "source"
+          ]
+        },
+        "opening_prefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "closing_prefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "separator": {
+          "enum": [
+            "whitespace",
+            "|",
+            ";",
+            "\t"
+          ]
+        },
+        "period_prefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ignore_prefixes": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "continuation_prefix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ranges": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "start",
+                  "end"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1999
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2000
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "field",
+                  "x0",
+                  "x1"
+                ],
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "x0": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "x1": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "row_tolerance": {
+          "type": "number",
+          "minimum": 0.001,
+          "maximum": 0.03
+        },
+        "opening_labels": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "closing_labels": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "ignore_labels": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "header_markers": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "continuation_target": {
+          "enum": [
+            "description",
+            "reference",
+            "counterparty"
+          ]
+        },
+        "continuation_max_gap": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 60
+        },
+        "balance_required": {
+          "type": "boolean"
+        },
+        "opening_before_period_days": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 7
+        },
+        "date_regression": {
+          "enum": [
+            "warn",
+            "block"
+          ]
+        },
+        "allow_page_continuation": {
+          "type": "boolean"
+        }
+      }
+    },
+    "notes": {
+      "type": "string",
+      "maxLength": 500
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "mode": {
+          "const": "sequential_records"
+        }
+      },
+      "required": [
+        "sequence"
+      ],
+      "not": {
+        "required": [
+          "table"
+        ]
+      }
+    },
+    {
+      "properties": {
+        "mode": {
+          "enum": [
+            "delimited_rows",
+            "fixed_width_rows",
+            "visual_columns"
+          ]
+        }
+      },
+      "required": [
+        "table"
+      ],
+      "not": {
+        "required": [
+          "sequence"
+        ]
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "delimited_rows"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "table": {
+            "required": [
+              "separator"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "enum": [
+              "fixed_width_rows",
+              "visual_columns"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "table": {
+            "required": [
+              "ranges"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

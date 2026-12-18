@@ -1,0 +1,31 @@
+ESCRITURA INTELIGENTE — PORTABLE BANK LAYOUT / CONTRATO V1
+Formato independente de IA, fornecedor, linguagem e sistema operacional.
+Arquivos .eslayout são JSON UTF-8 (máx. 32 KiB), sem código, regex, URLs, segredos, dados de clientes ou dependências. O schema-v1.json descreve a estrutura; o validador do servidor é a autoridade para regras adicionais.
+
+INSTRUÇÕES PARA QUALQUER IA / DESENVOLVEDOR
+Receba o PDF de exemplo anonimizado e, preferencialmente, o texto na ordem em que o extrator PDF o produz. Gere apenas JSON conforme schema-v1.json e example.eslayout. Não invente saldos, período, sinais, campos ou marcadores. Se o formato não for representável, informe a limitação em vez de fabricar regras. Não inclua o extrato no JSON. O resultado deve passar pelo teste do Escritura e revisão de cada lançamento antes da ativação.
+
+REGRAS DO MOTOR V1
+- schema_version: 1; id estável (3–64 caracteres ASCII minúsculos, começa por letra); version inteiro positivo. Para corrigir, crie nova versão com mesmo id. A versão publicada é imutável.
+- bank: nome de exibição. markers: 2 a 10 linhas literais distintas, presentes nas primeiras 40 linhas da primeira página. Use identificadores estáveis de banco e modelo, não nome/conta de cliente. Comparação ignora caixa e normaliza espaços. header: linha literal distinta dos markers, antes dos lançamentos; cabeçalhos repetidos aceitos.
+- separator: whitespace, |, ; ou tab (\t no JSON). Deve existir no texto extraído, não apenas no visual do PDF. whitespace permite descrição com múltiplas palavras entre colunas fixas; os demais campos ocupam um token cada. Nos delimitadores literais, campos vazios são preservados; sem regras de aspas. columns começa por date, inclui description e os campos monetários do modo. balance e reference são opcionais. Não há coordenadas XY no V1.
+- date_format: dd/MM/yyyy, yyyy-MM-dd, dd.MM.yyyy, MM/dd/yyyy ou dd/MM. Para dd/MM, o período impresso com ano completo determina um único ano para cada data. Sem ano ambíguo. Datas com zeros à esquerda.
+- period_prefix: prefixo literal; restante da linha deve ser DATA a DATA (a minúsculo, espaços), com o mesmo formato de data (dd/MM/yyyy para dd/MM). Até 366 dias de diferença. Período repetido idêntico aceito.
+- decimal_separator: vírgula ou ponto. Sempre dois centavos; milhares opcionais separados pelo outro símbolo. Sem R$, sem arredondamento, sem moeda estrangeira (BRL no pipeline atual).
+- amount_mode signed: amount com sinal opcional, negativo é débito. suffix_dc: amount com D/C adjacente ou separado por espaço (em whitespace o marcador precisa estar unido ao valor); balance e checkpoints também usam D/C. direction: amount estritamente positivo + direction D/C. split: debit/credit, um positivo e o outro zero ou vazio em separador literal. Saldos signed nos outros modos. Sem lançamentos de valor zero.
+- opening_prefix e closing_prefix: prefixos literais distintos, seguidos somente do valor. Exatamente um de cada no PDF. O saldo inicial mais movimentos deve fechar exatamente no saldo final. Se houver balance, todas as cadeias são conferidas. order ascending ou descending; descending pressupõe inversão integral da ordem das linhas, inclusive intradia.
+- ignore_prefixes: até 20 prefixos literais de cabeçalhos/rodapés não financeiros. Evite prefixos amplos. continuation_prefix opcional: prefixo explícito, acrescenta histórico à movimentação imediatamente anterior na mesma página. Nenhum prefixo pode sobrepor outro ou começar por dígito; cabeçalho e markers também não começam por dígito. Textos sem espaços externos ou caracteres de controle, até 120 caracteres. Chaves desconhecidas e duplicadas são recusadas. Qualquer linha não reconhecida bloqueia a validação. Não use prefixos que possam ocultar movimentações ou dados relevantes.
+- Um PDF de teste de até 10 MiB / 30 páginas, no máximo 2000 movimentos; processamento normal até 500 páginas e 2000 movimentos (limites do servidor também se aplicam). OCR existente pode ser utilizado, com revisão obrigatória. O formato não resolve PDFs com linhas divididas em colunas independentes, tabelas que dependem de coordenadas, múltiplas moedas, saldos intermediários separados ou layouts complexos arbitrários.
+
+EXEMPLO FICTÍCIO (texto extraído, compatível com example.eslayout)
+BANCO FICTICIO
+EXTRATO EMPRESARIAL
+Periodo: 01/12/2026 a 31/12/2026
+Saldo inicial: 100,00
+Data | Historico | Valor | Saldo
+01/12/2026 | PIX RECEBIDO | 50,00 | 150,00
+31/12/2026 | PAGAMENTO | -20,00 | 130,00
+Saldo final: 130,00
+
+HOMOLOGAÇÃO E INTEGRAÇÃO
+Os layouts pertencem ao usuário autenticado. Teste não cria documento contábil nem chama API externa; histórico guarda hash do PDF e contagens, não valores/históricos. A ativação requer teste aprovado da mesma versão e confirmação humana. O PDF temporário é removido ao fim normal da operação. O teste não prova completude (movimentos compensatórios podem faltar); use exemplos distintos e compare linha a linha. As verificações de completude e bloqueios do pipeline contábil continuam valendo e podem exigir revisão adicional. A extração automática tenta um único layout ativo compatível; ambiguidade bloqueia; escolha de perfil nativo explicitamente desvia dos personalizados. Sem correspondência, permanece o motor nativo. Exportação .eslayout é portável, mas não transporta a homologação/ativação. Não existe integração direta com serviços de IA nesta fase. O contrato pode ser estendido por novas versões de esquema, sem executar código externo.

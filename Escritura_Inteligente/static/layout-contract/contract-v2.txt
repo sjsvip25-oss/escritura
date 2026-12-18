@@ -1,0 +1,57 @@
+ESCRITURA INTELIGENTE — PORTABLE BANK LAYOUT / CONTRATO V2
+
+O V2 amplia o contrato declarativo existente. Não substitui nem invalida layouts V1 já cadastrados. O mesmo gerenciador, armazenamento, versionamento, homologação, biblioteca pessoal/organizacional e ativação continuam sendo utilizados.
+
+SEGURANÇA
+- JSON UTF-8, até 32 KiB, chaves estritamente validadas, sem chaves duplicadas, regex arbitrária, código, scripts, URLs, dependências ou expressões executáveis.
+- Toda regra é declarativa e limitada a modos e reconhecedores previamente implementados no motor.
+- Layout novo fica inativo até passar pelo teste do PDF e homologação humana da mesma versão/hash.
+- Não inclua CPF/CNPJ, nome de cliente, conta bancária, identificadores Pix reais ou outros dados de titular nos marcadores, notas ou JSON. Marcadores identificam o modelo do banco, não o cliente.
+
+MODOS DE EXTRAÇÃO
+1. sequential_records — registros em blocos nos quais data, histórico, documento, valor e saldo podem aparecer em linhas sucessivas. A ordem física é preservada.
+2. delimited_rows — linhas com separador literal pipe, ponto e vírgula, tab ou whitespace. No modo whitespace, duas ou mais posições de espaço separam colunas; espaços simples permanecem no histórico.
+3. fixed_width_rows — colunas por posições de caracteres. start é inclusivo e end é exclusivo. Use apenas se as posições forem estáveis nos PDFs testados.
+4. visual_columns — colunas por faixas X normalizadas de 0 a 1, calculadas a partir das coordenadas reais das palavras no PDF. É apropriado quando a ordem do texto extraído não representa a posição visual das colunas.
+
+IDENTIFICAÇÃO E PERÍODO
+- identification.markers contém 2 a 12 textos literais; match_mode all é recomendado. search_lines limita a busca ao cabeçalho da primeira página.
+- period declara prefixo, separador, formato e duração máxima. O período precisa estar impresso; não é inferido das movimentações.
+- Um mesmo banco pode emitir vários modelos. Escolha o layout pela estrutura real do PDF, não apenas pelo nome da instituição.
+
+VALORES E COLUNAS
+- decimal_separator, thousands_separator, currency_symbols, negative_style e allow_dc_suffix são explícitos.
+- Valores são interpretados como números completos, com duas casas decimais. Não há extração parcial de números dentro de históricos.
+- amount_mode signed usa valor com sinal explícito; suffix_dc usa sufixo D/C e exige allow_dc_suffix=true; direction usa coluna amount + direction; split usa colunas independentes debit e credit.
+- Colunas suportadas: date, description, amount, direction, balance, debit, credit, reference e counterparty. reference alimenta o documento/referência; counterparty alimenta a contraparte.
+
+SEQUENTIAL_RECORDS
+- Cada registro começa por uma data reconhecida. A descrição pode estar na mesma linha ou nas linhas seguintes.
+- reference_policy collect_non_money_lines usa heurística conservadora para separar tokens com aparência de identificador; valide o documento linha a linha.
+- reference_policy first_line_description_rest_reference trata a primeira linha textual como histórico e as linhas textuais seguintes como documento/referência. Use apenas quando o PDF seguir esse padrão.
+- reference_policy none mantém todas as linhas textuais no histórico.
+- inline_money currency_tokens permite valor e saldo na mesma linha somente quando os tokens incluem um símbolo monetário configurado (por exemplo R$). Números sem símbolo não são minerados de descrições.
+- O primeiro valor monetário completo do registro é o valor; o segundo é o saldo após o lançamento. balance_required pode exigir esse saldo.
+- Rótulos de saldo inicial/final e linhas informativas são literais. Linhas datadas informativas devem estar em ignore_labels; evite rótulos genéricos que possam ocultar movimentações.
+- order_policy source preserva a ordem física do PDF. Mudanças de direção das datas geram alerta ou bloqueio conforme date_regression; o motor nunca ordena o extrato por conta própria.
+
+TABELAS
+- As colunas são interpretadas pelo parser V2; não há dependência do parser V1 para modos V2.
+- visual_columns reconstrói linhas pelas coordenadas. Linhas adicionais sem data podem continuar description, reference ou counterparty do registro anterior quando aparecem na mesma página e dentro de continuation_max_gap. Continuação entre páginas é desativada por padrão; allow_page_continuation=true só deve ser usado quando o modelo comprovar essa estrutura.
+- fixed_width_rows e delimited_rows aceitam continuation_prefix literal para anexar uma linha identificada ao campo continuation_target.
+- opening_labels, closing_labels e ignore_labels classificam linhas informativas. Os grupos não podem ter rótulos sobrepostos.
+- balance_required exige saldo por movimentação. opening_before_period_days permite saldo anterior poucos dias antes do início do período.
+- Linhas não vazias e não reconhecidas depois do início da tabela geram ocorrência em vez de serem descartadas silenciosamente. Configure ignore_prefixes/ignore_labels ou uma continuação explícita para informações legítimas.
+- order source preserva a ordem física e alerta para mudança de direção. ascending/descending validam a direção esperada, mas não reordenam os registros.
+
+HOMOLOGAÇÃO
+- Teste pelo menos dois PDFs do mesmo modelo, preferencialmente de meses diferentes, com quebras de página, estornos, transferências, documentos longos e linhas informativas.
+- Confira quantidade, ordem, data, histórico, documento, contraparte, sinal, valor e saldo de cada movimento contra o PDF original.
+- O fechamento matemático é necessário, mas não prova completude: omissões compensatórias podem fechar os saldos. Compare também os totais e todas as linhas do documento.
+- OCR, páginas ausentes, datas retrocedidas, campos não reconhecidos e saldos sem evidência exigem revisão. Não ative se houver movimento omitido, agrupado, desmembrado ou alterado.
+- O motor impõe limites de tamanho, páginas e movimentações. O JSON não armazena PDFs nem histórico financeiro.
+
+COMPATIBILIDADE E PERFIS NATIVOS
+- V1 continua válido e não é convertido automaticamente. Layouts V2 podem ser exportados como JSON/.eslayout e importados em outra instalação compatível com V2; homologação e ativação não são transferidas.
+- A biblioteca de perfis nativos continua ativa e tem prioridade quando um layout personalizado não corresponde. Os perfis nativos são referência de famílias estruturais e não são automaticamente substituídos por JSON.
+- Se um modelo exigir geometria, semântica ou lógica que não possa ser declarada sem inferência, mantenha o perfil nativo ou solicite evolução segura do contrato. Não force o PDF a caber em um modo inadequado.

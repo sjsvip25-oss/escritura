@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Escritura Inteligente — Portable Bank Layout v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "id", "version", "bank", "markers", "header", "separator", "columns", "date_format", "decimal_separator", "amount_mode", "opening_prefix", "closing_prefix", "period_prefix", "ignore_prefixes", "order"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{2,63}$"},
+    "version": {"type": "integer", "minimum": 1, "maximum": 1000000},
+    "bank": {"$ref": "#/$defs/text"},
+    "markers": {"type": "array", "minItems": 2, "maxItems": 10, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "header": {"$ref": "#/$defs/text"},
+    "separator": {"enum": ["whitespace", "|", ";", "\t"]},
+    "columns": {"type": "array", "minItems": 3, "maxItems": 8, "uniqueItems": true, "prefixItems": [{"const": "date"}], "items": {"enum": ["date", "description", "amount", "balance", "direction", "debit", "credit", "reference"]}, "contains": {"const": "description"}},
+    "date_format": {"enum": ["dd/MM/yyyy", "yyyy-MM-dd", "dd.MM.yyyy", "MM/dd/yyyy", "dd/MM"]},
+    "decimal_separator": {"enum": [",", "."]},
+    "amount_mode": {"enum": ["signed", "suffix_dc", "direction", "split"]},
+    "opening_prefix": {"$ref": "#/$defs/text"},
+    "closing_prefix": {"$ref": "#/$defs/text"},
+    "period_prefix": {"$ref": "#/$defs/text"},
+    "ignore_prefixes": {"type": "array", "maxItems": 20, "uniqueItems": true, "items": {"$ref": "#/$defs/text"}},
+    "continuation_prefix": {"$ref": "#/$defs/text"},
+    "order": {"enum": ["ascending", "descending"]}
+  },
+  "$defs": {"text": {"type": "string", "minLength": 1, "maxLength": 120}},
+  "allOf": [
+    {"if": {"properties": {"amount_mode": {"const": "signed"}}}, "then": {"properties": {"columns": {"allOf": [{"contains": {"const": "amount"}}, {"not": {"contains": {"enum": ["direction", "debit", "credit"]}}}]}}}},
+    {"if": {"properties": {"amount_mode": {"const": "suffix_dc"}}}, "then": {"properties": {"columns": {"allOf": [{"contains": {"const": "amount"}}, {"not": {"contains": {"enum": ["direction", "debit", "credit"]}}}]}}}},
+    {"if": {"properties": {"amount_mode": {"const": "direction"}}}, "then": {"properties": {"columns": {"allOf": [{"contains": {"const": "amount"}}, {"contains": {"const": "direction"}}, {"not": {"contains": {"enum": ["debit", "credit"]}}}]}}}},
+    {"if": {"properties": {"amount_mode": {"const": "split"}}}, "then": {"properties": {"columns": {"allOf": [{"contains": {"const": "debit"}}, {"contains": {"const": "credit"}}, {"not": {"contains": {"enum": ["amount", "direction"]}}}]}}}}
+  ]
+}

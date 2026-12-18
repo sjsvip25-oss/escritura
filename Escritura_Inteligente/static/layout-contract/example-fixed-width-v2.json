@@ -1,0 +1,80 @@
+{
+  "schema_version": 2,
+  "version": 1,
+  "identification": {
+    "markers": [
+      "BANCO MODELO EXEMPLO",
+      "EXTRATO DE CONTA"
+    ],
+    "match_mode": "all",
+    "search_lines": 30
+  },
+  "period": {
+    "prefix": "PERIODO:",
+    "separator": "a",
+    "date_format": "dd/MM/yyyy",
+    "max_days": 366
+  },
+  "money": {
+    "decimal_separator": ",",
+    "thousands_separator": ".",
+    "currency_symbols": [
+      "R$"
+    ],
+    "negative_style": "leading_or_parentheses",
+    "allow_dc_suffix": true
+  },
+  "id": "modelo_largura_fixa",
+  "bank": "Banco Modelo — Largura Fixa",
+  "mode": "fixed_width_rows",
+  "table": {
+    "header": "Data        Histórico             Documento          Valor        Saldo",
+    "header_markers": [
+      "Data",
+      "Histórico",
+      "Documento",
+      "Valor",
+      "Saldo"
+    ],
+    "columns": [
+      "date",
+      "description",
+      "reference",
+      "amount",
+      "balance"
+    ],
+    "date_format": "dd/MM/yyyy",
+    "amount_mode": "signed",
+    "order": "ascending",
+    "opening_prefix": "SALDO INICIAL:",
+    "closing_prefix": "SALDO FINAL:",
+    "ranges": [
+      {
+        "field": "date",
+        "start": 0,
+        "end": 12
+      },
+      {
+        "field": "description",
+        "start": 12,
+        "end": 36
+      },
+      {
+        "field": "reference",
+        "start": 36,
+        "end": 56
+      },
+      {
+        "field": "amount",
+        "start": 56,
+        "end": 70
+      },
+      {
+        "field": "balance",
+        "start": 70,
+        "end": 84
+      }
+    ],
+    "balance_required": true
+  }
+}

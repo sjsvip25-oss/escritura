@@ -1,0 +1,98 @@
+{
+  "schema_version": 2,
+  "id": "credi_coopavel_visual",
+  "version": 1,
+  "bank": "Credi Coopavel",
+  "identification": {
+    "markers": [
+      "Cooperativa de Crédito Rural Coopavel",
+      "EXTRATO DE"
+    ],
+    "match_mode": "all",
+    "search_lines": 40
+  },
+  "mode": "visual_columns",
+  "period": {
+    "prefix": "EXTRATO DE",
+    "separator": "ATÉ",
+    "date_format": "dd/MM/yyyy",
+    "max_days": 366
+  },
+  "money": {
+    "decimal_separator": ",",
+    "thousands_separator": ".",
+    "currency_symbols": [
+      "R$"
+    ],
+    "negative_style": "leading",
+    "allow_dc_suffix": false
+  },
+  "notes": "Exemplo de tabela visual com colunas posicionadas e continuação de células em linhas seguintes. Os marcadores identificam o modelo bancário, sem dados do titular.",
+  "table": {
+    "header": "Data | Histórico | Número do Documento | Valor | Saldo",
+    "header_markers": [
+      "Data",
+      "Histórico",
+      "Número do Documento",
+      "Valor",
+      "Saldo"
+    ],
+    "columns": [
+      "date",
+      "description",
+      "reference",
+      "amount",
+      "balance"
+    ],
+    "date_format": "dd/MM/yyyy",
+    "amount_mode": "signed",
+    "order": "source",
+    "opening_prefix": "SALDO ANTERIOR",
+    "closing_prefix": "SALDO ATUAL(=)",
+    "opening_labels": [
+      "SALDO ANTERIOR"
+    ],
+    "closing_labels": [
+      "SALDO ATUAL(=)"
+    ],
+    "ignore_labels": [
+      "LIM. CHEQ. ESP.(+)",
+      "ADIANT. DEPOSITANTE(-)",
+      "DISP.(=)",
+      "BLOQUEADO",
+      "DISP.+BLOQ.(=)"
+    ],
+    "ranges": [
+      {
+        "field": "date",
+        "x0": 0.0,
+        "x1": 0.19
+      },
+      {
+        "field": "description",
+        "x0": 0.19,
+        "x1": 0.43
+      },
+      {
+        "field": "reference",
+        "x0": 0.43,
+        "x1": 0.69
+      },
+      {
+        "field": "amount",
+        "x0": 0.69,
+        "x1": 0.81
+      },
+      {
+        "field": "balance",
+        "x0": 0.81,
+        "x1": 1.0
+      }
+    ],
+    "row_tolerance": 0.004,
+    "continuation_max_gap": 24,
+    "balance_required": true,
+    "opening_before_period_days": 1,
+    "date_regression": "warn"
+  }
+}

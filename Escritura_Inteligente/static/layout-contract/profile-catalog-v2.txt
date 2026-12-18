@@ -1,0 +1,45 @@
+ESCRITURA INTELIGENTE — CATÁLOGO DE PERFIS E FAMÍLIAS ESTRUTURAIS
+
+OBJETIVO
+Este catálogo utiliza a biblioteca de perfis nativos existente no Escritura como referência de cobertura para o Portable Bank Layout V2. Não é uma lista de regras por banco nem uma promessa de que toda variação de um banco cabe em um único JSON. Um mesmo banco pode emitir layouts distintos por canal, produto, versão, tipo de conta ou período.
+
+PERFIS NATIVOS EXISTENTES
+Stone/Ton; PagBank/PagSeguro; Sicredi; Sicoob; Santander; Bradesco; Mercado Pago; C6 Bank; Cresol; Itaú; Nubank; Cora; Unicred; Sisprime; Banco do Brasil; Caixa.
+
+MAPA DE REFERÊNCIA ENTRE PERFIS E FAMÍLIAS
+- Stone/Ton — blocos por data, tipo de movimento, histórico, valor, saldo e contraparte; pode ser sequencial ou visual conforme o PDF. Layouts com tipo Entrada/Saída separado exigem que o sinal esteja explícito ou que exista regra declarativa compatível.
+- PagBank/PagSeguro — registros por data com descrição de várias linhas e valor; frequentemente sequential_records.
+- Sicredi — registros por data com documento, histórico, valor e saldo; sequential_records ou visual_columns conforme o canal.
+- Sicoob — blocos datados e valores com indicador D/C; sequential_records com D/C ou tabela visual/delimitada.
+- Santander — variantes de internet banking e aplicativo, com data/histórico/valor/saldo em sequências ou tabelas; sequential_records ou visual_columns.
+- Bradesco — tabelas com colunas de débito/crédito, saldo e documentos; visual_columns, fixed_width_rows ou delimited_rows.
+- Mercado Pago — extratos com cabeçalhos, tabelas e descrições em blocos; visual_columns ou sequential_records. Alguns formatos têm totais e seções específicas.
+- C6 Bank — blocos datados, seções e checkpoints diários; sequential_records quando cada registro tem data própria. Formatos por cabeçalho diário podem exigir perfil nativo.
+- Cresol — registros com sinal explícito e checkpoints diários; sequential_records ou visual_columns.
+- Itaú — exportações tabulares e PDFs de canais diferentes; delimited_rows, fixed_width_rows ou visual_columns.
+- Nubank — agrupamento por data, seções de entradas/saídas e saldo do dia; alguns formatos são orientados a cabeçalhos de data e semântica de seção, portanto podem exigir o perfil nativo atual.
+- Cora — blocos sequenciais ou tabelas de lançamentos; sequential_records ou visual_columns.
+- Unicred — tabelas com documento, valor e saldo; visual_columns. Alguns layouts exigem inferência de sinal pela variação do saldo, que não deve ser adivinhada em JSON.
+- Sisprime — tabela estruturada com débito e crédito em colunas próprias; visual_columns, fixed_width_rows ou delimited_rows com amount_mode split.
+- Banco do Brasil — múltiplas versões de extrato, tabelas e PDFs com geometrias distintas; visual_columns, fixed_width_rows ou perfil nativo quando híbrido.
+- Caixa — layouts digitais e digitalizados; visual_columns quando há coordenadas confiáveis. OCR sem coordenadas adequadas não pode usar faixas visuais.
+
+MODOS V2
+1. sequential_records: blocos por data, campos em linhas sucessivas, saldos e referências em continuação.
+2. delimited_rows: CSV/PDF textual com separadores literais; whitespace significa duas ou mais posições de espaço.
+3. fixed_width_rows: posições de caracteres constantes.
+4. visual_columns: colunas reconstruídas por coordenadas reais das palavras no PDF; permite continuação de células em linhas seguintes dentro da mesma página.
+
+REGRAS PARA ESCOLHER O MODO
+- Escolha pela estrutura observada no PDF, nunca pelo nome do banco isoladamente.
+- Use visual_columns se a camada textual embaralha colunas, mas as coordenadas das palavras são estáveis.
+- Use sequential_records quando os campos estão empilhados em blocos datados.
+- Use delimited_rows para separadores inequívocos; use fixed_width_rows quando os limites por caractere são estáveis.
+- Se o perfil nativo tiver regras de semântica, checkpoints, sinal, OCR ou geometria que não existam no contrato JSON, mantenha o perfil nativo. Não reduza a precisão para obter compatibilidade artificial.
+- Perfis personalizados são testados antes da ativação e não substituem automaticamente perfis nativos. Em caso de conflito de reconhecimento, o sistema deve bloquear a seleção ambígua, nunca escolher silenciosamente.
+
+HOMOLOGAÇÃO MÍNIMA
+- PDFs de ao menos dois períodos diferentes do mesmo modelo.
+- Conferência de todas as linhas, incluindo documentos quebrados, históricos continuados, valores negativos, estornos, saldos e linhas informativas.
+- Ordem física preservada; nenhuma movimentação é agrupada, desmembrada ou reordenada.
+- Saldo fechado não é prova de completude. A conferência visual do PDF continua obrigatória.

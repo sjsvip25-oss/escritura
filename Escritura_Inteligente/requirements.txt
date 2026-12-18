@@ -1,0 +1,3 @@
+# Compatibilidade: use as mesmas versões da aplicação unificada.
+-r ../requirements-ocr.txt
+-r ../requirements-mdns.txt

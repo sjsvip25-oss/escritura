@@ -1,0 +1,12 @@
+'use strict';
+const $=id=>document.getElementById(id), msg=$('message');
+async function api(path,method='GET',body){const r=await fetch('/api/security/'+path,{method,headers:{'X-Escritura':'1','Content-Type':'application/json'},...(body===undefined?{}:{body:JSON.stringify(body)})});const d=await r.json();if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Operação não concluída.');return d;}
+async function perform(fn){msg.textContent='';try{await fn();}catch(e){msg.textContent=e.message;}}
+let scopes=[];
+function selectPolicy(){const row=scopes.find(s=>s.scope===$('scope').value),p=row?.policy;$('requests').value=p?.max_requests??'';$('cents').value=p?.max_cents??'';$('reserve').value=p?.reserve_cents??'';}
+async function refresh(){const m=await api('mfa');$('mfa-status').textContent=m.enabled?`Ativa · ${m.recovery_remaining} códigos de recuperação restantes`:'Não ativada';$('enroll').hidden=m.enabled;$('metrics').textContent=JSON.stringify(await api('monitor'),null,2);const b=await api('budgets');scopes=b.scopes;const old=$('scope').value;$('scope').replaceChildren(...scopes.map(s=>{const o=document.createElement('option');o.value=s.scope;o.textContent=s.scope;return o;}));if(scopes.some(s=>s.scope===old))$('scope').value=old;selectPolicy();$('usage').textContent=JSON.stringify(b,null,2);}
+$('scope').onchange=selectPolicy;$('refresh').onclick=()=>perform(refresh);
+$('enroll').onsubmit=e=>{e.preventDefault();perform(async()=>{const d=await api('mfa/enroll','POST',{password:$('pw').value});$('secret').textContent=`No autenticador, adicione uma conta manualmente: ${d.issuer}; chave ${d.secret}; TOTP, SHA1, 6 dígitos, 30 segundos. Expira em 10 minutos.`;$('secret').hidden=false;$('activate').hidden=false;});};
+$('activate').onsubmit=e=>{e.preventDefault();perform(async()=>{const d=await api('mfa/activate','POST',{password:$('pw').value,code:$('code').value});$('recovery').textContent='Guarde agora; não serão exibidos novamente.\n'+d.recovery_codes.join('\n');$('recovery').hidden=false;$('secret').textContent='';$('secret').hidden=true;$('pw').value='';$('code').value='';$('activate').hidden=true;$('enroll').hidden=true;msg.textContent='MFA ativada. Salve os códigos e entre novamente.';});};
+$('budget').onsubmit=e=>{e.preventDefault();perform(async()=>{await api('budgets/'+encodeURIComponent($('scope').value),'PUT',{max_requests:Number($('requests').value),max_cents:Number($('cents').value),reserve_cents:Number($('reserve').value)});await refresh();msg.textContent='Limite salvo.';});};
+perform(refresh);

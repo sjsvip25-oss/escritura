@@ -1,0 +1,147 @@
+/* SONE | Escritura — refined presentation. Shared by every entry point.
+   Existing theme, density, motion, markup contracts and workflow remain intact. */
+:root {
+ --ref-1:4px;--ref-2:8px;--ref-3:12px;--ref-4:16px;--ref-5:20px;--ref-6:24px;--ref-8:32px;--ref-10:40px;
+ --ref-control:36px;--ref-radius:12px;--ref-control-radius:8px;--ref-popover-radius:14px;
+ --ref-transition:140ms cubic-bezier(.2,.7,.3,1);
+ --desktop-font:-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',system-ui,sans-serif;
+ --desktop-radius:var(--ref-radius);--desktop-control:var(--ref-control-radius);--desktop-fast:var(--ref-transition);
+ --desktop-elevation:0 1px 2px rgb(18 28 38 / 3%);--ref-float:0 12px 36px rgb(18 28 38 / 14%),0 2px 6px rgb(18 28 38 / 5%);
+ --ref-hover:color-mix(in srgb,var(--ink) 5%,var(--paper));--ref-control-line:color-mix(in srgb,var(--line) 82%,var(--muted));
+ --ref-row-line:color-mix(in srgb,var(--line) 76%,var(--paper));--ref-focus:color-mix(in srgb,var(--accent) 22%,transparent);
+ --ref-soft-accent:color-mix(in srgb,var(--pale) 58%,var(--paper));--radius:var(--ref-radius);
+}
+:root[data-theme=light]{--bg:#f5f5f7;--paper:#fff;--surface:#f8f8fa;--nav-glass:#f0f0f3;--ink:#202124;--muted:#5e636c;--line:#e0e1e5;--accent:#087a5b;--pale:#e5f2ec;--shadow:var(--desktop-elevation)}
+:root:is([data-theme=dark],[data-theme=oled]){--ref-float:0 12px 36px #0008;--desktop-elevation:0 1px 2px #0002}
+body:is(.workspace,.desktop-legacy,.login-page){font-family:var(--desktop-font);font-size:14px;line-height:1.5;font-kerning:normal;-webkit-font-smoothing:antialiased}
+/* Shell: quiet navigation rail, lightweight tool strip. */
+.workspace .glass-header{padding-block:var(--ref-3);gap:var(--ref-3);background:var(--bg)!important}
+.workspace .menu-toggle{width:36px;height:36px;border:0;background:transparent;color:var(--muted)}
+.workspace .menu-toggle:hover{background:var(--ref-hover);color:var(--ink)}
+.workspace .ui-header-actions{gap:4px}
+.workspace .ui-header-actions button,.workspace .desktop-support{border-color:transparent;background:transparent;box-shadow:none;border-radius:8px;min-height:36px;padding:8px 10px;font-size:13px;font-weight:550;gap:6px}
+.workspace .ui-header-actions button:hover,.workspace .desktop-support:hover{background:var(--ref-hover);border-color:transparent;color:var(--ink)}
+.workspace .ui-header-actions #ui-search{background:var(--paper);border:1px solid var(--line);padding-inline:12px;margin-right:4px}
+.workspace .ui-header-actions #ui-search:hover{border-color:var(--ref-control-line)}
+.workspace .ui-shortcut{font-size:10px;padding:2px 4px;margin-left:4px;border:1px solid var(--line);border-radius:4px;line-height:1.3}
+.workspace .desktop-profile{margin-left:4px;padding-left:12px;border-left:1px solid var(--line)}
+.workspace .desktop-avatar{width:36px;height:36px;background:var(--ref-soft-accent);color:var(--accent);font-weight:650;border:1px solid var(--line)}
+.workspace .desktop-avatar:hover{background:var(--pale)}
+.workspace .desktop-profile-menu{padding:6px;box-shadow:var(--ref-float);border-radius:var(--ref-popover-radius);min-width:220px}
+.workspace .desktop-profile-menu button,.workspace .desktop-profile-menu a{min-height:36px;font-size:13px;font-weight:500;border-radius:7px;padding:8px 10px}
+.workspace .desktop-profile-menu :is(.desktop-user,.local){padding:10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.workspace .side-nav{padding:16px 12px 12px;gap:8px;scrollbar-color:var(--line) transparent}
+.workspace .desktop-brand{padding:8px 8px 16px;min-height:64px}
+.workspace .desktop-brand .brand{gap:10px}.workspace .desktop-brand .logo{width:38px;height:38px;border-radius:10px;font-weight:600}
+.workspace .desktop-brand strong{font-size:22px;letter-spacing:-1.1px;font-weight:700}.workspace .desktop-brand small{font-size:9px;letter-spacing:.045em;line-height:1.6}
+.workspace .side-nav nav{gap:2px;padding-inline:0;scrollbar-width:thin}
+.workspace .desktop-nav-label{margin:12px 10px 4px;font-size:10px;font-weight:650;letter-spacing:.055em}
+.workspace .side-nav .nav-group summary{min-height:36px;padding:8px 10px;font-size:13px;font-weight:550;gap:10px;border-radius:7px}
+.workspace .side-nav .nav-group summary .ui-icon{width:17px;height:17px;stroke-width:1.65}
+.workspace .side-nav .nav-group .nav-children{padding:1px 0 2px 8px;gap:1px}
+.workspace .side-nav .nav-item{min-height:33px;padding:7px 9px;font-size:12.5px;gap:9px;line-height:1.35;border-radius:7px}
+.workspace .side-nav .nav-item .ui-icon{width:16px;height:16px;stroke-width:1.65}
+.workspace .side-nav .nav-item.active{background:var(--pale);font-weight:650}.workspace .side-nav .nav-item.active:before{left:0;top:7px;bottom:7px;width:3px}
+.workspace .side-nav :is(.nav-item:not(.active),.nav-group summary):hover{background:var(--ref-hover)}
+.workspace .workspace-note{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 8px 0;font-size:11px;line-height:1.5}.workspace .workspace-note small{font-size:10px;margin-top:3px}
+/* Hierarchy and surfaces. */
+.workspace .content{padding:4px clamp(20px,2.7vw,40px) 40px}
+.workspace .ui-crumbs{min-height:28px;margin-bottom:16px;font-size:12px;gap:8px}
+.workspace .ui-crumbs a{color:var(--muted);font-weight:500}.workspace .ui-crumbs a:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.workspace .ui-favorite{font-size:12px;min-height:30px;border-color:transparent;background:transparent;box-shadow:none;font-weight:500}.workspace .ui-favorite:hover{background:var(--ref-hover)}
+.workspace .ui-context{font-size:12px;line-height:1.5;margin-bottom:16px}
+.workspace .top{margin-bottom:20px;gap:16px}
+.workspace .top h1,.workspace .desktop-page-title,.workspace .r4-header h1{font-size:clamp(30px,2.8vw,36px);font-weight:700;letter-spacing:-.045em;line-height:1.12}
+.workspace .top p:not(.eyebrow){font-size:14px;margin-top:6px;line-height:1.5}
+.workspace :is(.eyebrow,.landing-kicker,.premium-kicker){font-size:11px;letter-spacing:.055em;font-weight:650;margin-bottom:6px}
+.workspace .panel,.desktop-legacy .panel{padding:var(--ref-5);margin-bottom:var(--ref-4);border-radius:var(--ref-radius);box-shadow:var(--desktop-elevation)}
+.workspace .panel h2,.desktop-legacy .panel h2{font-size:19px;font-weight:650;letter-spacing:-.025em;line-height:1.3;margin-bottom:8px}
+.workspace .panel h3{font-size:15px;font-weight:650;line-height:1.4}.workspace .panel>p{line-height:1.55;max-width:105ch}
+.workspace .desktop-tool-content>section:not(.panel){padding:20px;border-radius:var(--ref-radius)}.workspace .r4-header{padding-bottom:8px;margin-bottom:12px}
+/* Scope: same filter controls, aligned to a shared baseline. */
+.workspace #scope-panel{padding:16px 0;margin-bottom:24px;gap:0;box-shadow:var(--desktop-elevation)}
+.workspace #scope-panel>div{padding-inline:16px}.workspace #scope-panel>div+div{border-color:var(--ref-row-line)}
+.workspace #scope-panel label{font-size:12px;font-weight:600;margin-bottom:8px;line-height:1.4}
+.workspace #scope-panel select{height:var(--ref-control);font-size:13px;padding-block:6px}
+.workspace #scope-panel .period-calendar{gap:8px}
+.workspace #scope-panel .period-calendar label{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:5px;margin:0;font-size:11px;font-weight:500}
+.workspace #scope-panel .period-calendar input{height:var(--ref-control);font-size:12px;font-weight:500;padding:6px 7px;min-width:0}
+.workspace #scope-panel .small-actions{margin-top:8px;gap:8px;align-items:center}.workspace #scope-panel .small-actions .link{font-size:12px;font-weight:550}
+.workspace #scope-panel #apply-period,.workspace #scope-panel #all-periods{border-radius:7px;min-height:30px;font-size:12px;padding:5px 10px!important}
+.workspace #scope-panel #period-hint{font-size:11px;line-height:1.45;margin-top:6px}
+/* Overview: differentiated headings, compact recommendation, readable indicators. */
+.workspace .landing-page{gap:16px}.workspace .landing-intro{align-items:center;gap:16px;margin:0}
+.workspace .landing-intro h2{font-size:clamp(25px,2.3vw,29px);font-weight:680;letter-spacing:-.04em;line-height:1.18;margin:3px 0 5px}
+.workspace .landing-intro p:not(.landing-kicker){font-size:13px;line-height:1.5}.workspace .landing-intro-actions{gap:6px;max-width:48%}
+.workspace .landing-intro-actions .landing-context{gap:8px;font-size:11px;font-weight:500}
+.workspace .landing-hero.premium-lead{background:var(--ref-soft-accent);border-color:var(--line)!important;gap:14px;grid-template-columns:48px minmax(0,1fr) auto;padding:16px 20px;border-radius:var(--ref-radius)}
+.workspace .desktop-recommend-icon{width:48px;height:48px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}.workspace .desktop-recommend-icon .ui-icon{width:26px;height:26px;stroke-width:1.7}
+.workspace .landing-hero h2{font-size:20px;line-height:1.2;font-weight:650;letter-spacing:-.025em;margin:3px 0 4px}.workspace .landing-hero .landing-kicker{font-size:10px;font-weight:650;letter-spacing:.045em;color:var(--accent)}
+.workspace .landing-hero p:not(.landing-kicker){font-size:13px;line-height:1.45}.workspace .landing-hero-actions{gap:8px;max-width:360px}
+.workspace .landing-kpis{gap:12px}.workspace .landing-kpi{padding:16px;gap:8px;border-radius:var(--ref-radius);box-shadow:var(--desktop-elevation)}
+.workspace .landing-kpi-label{font-size:12px;font-weight:600;color:var(--muted)}.workspace .landing-kpi strong{font-size:30px;line-height:1.05;font-weight:650;letter-spacing:-.04em}.workspace .landing-kpi small{font-size:11px;line-height:1.45}
+.workspace .landing-card{padding:20px;border-radius:var(--ref-radius);box-shadow:var(--desktop-elevation)}.workspace .landing-card h2{font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.35}.workspace .landing-card>p{font-size:12px;line-height:1.5}
+.workspace .landing-flow-step{border-radius:8px;padding:12px;min-height:84px}.workspace .landing-flow-step small,.workspace .landing-clear-state small{font-size:12px;line-height:1.45}
+.workspace .landing-empty-inline,.workspace .landing-empty-hero{background:var(--surface);border-radius:var(--ref-radius);line-height:1.5}
+/* Native controls and interaction states. */
+:is(.workspace,.desktop-legacy,.login-page) :is(button,.button,input,select,textarea,summary){font-family:var(--desktop-font)}
+:is(.workspace,.desktop-legacy,.login-page) :is(button,.button):not(.nav-item,.link,.ui-sort){border-radius:var(--ref-control-radius);line-height:1.35;transition:background-color var(--ref-transition),border-color var(--ref-transition),color var(--ref-transition),box-shadow var(--ref-transition)}
+:is(.workspace,.desktop-legacy,.login-page) :is(button,.button):not(.secondary,.link,.nav-item,.ui-sort):not(:disabled):hover{filter:brightness(.96)}
+:is(.workspace,.desktop-legacy,.login-page) :is(button,.button).secondary:not(:disabled):hover{background:var(--ref-hover);border-color:var(--ref-control-line)}
+:is(.workspace,.desktop-legacy,.login-page) :is(button,.button):not(:disabled):active{filter:brightness(.93)}
+:is(.workspace,.desktop-legacy,.login-page) button:disabled{cursor:not-allowed;opacity:.55}
+:is(.workspace,.desktop-legacy,.login-page) :is(input:not([type=checkbox],[type=radio],[type=hidden]),select,textarea){border-color:var(--ref-control-line);border-radius:var(--ref-control-radius);font-size:13px;line-height:1.45;transition:border-color var(--ref-transition),box-shadow var(--ref-transition),background-color var(--ref-transition)}
+:is(.workspace,.desktop-legacy,.login-page) :is(input,select,textarea):focus:not([type=checkbox],[type=radio]){border-color:var(--accent);outline:2px solid transparent;box-shadow:0 0 0 3px var(--ref-focus)}
+:is(.workspace,.desktop-legacy,.login-page) :is(button,a,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:is(.workspace,.desktop-legacy,.login-page) :is(input,select,textarea):disabled{cursor:not-allowed;color:var(--muted);background:var(--surface)}
+:is(.workspace,.desktop-legacy,.login-page) :is(input[type=checkbox],input[type=radio],progress){accent-color:var(--accent)}
+:is(.workspace,.desktop-legacy) label{font-weight:600;font-size:12px;line-height:1.45}.workspace .link{font-weight:550;text-underline-offset:3px}.workspace .link:not(:disabled):hover{text-decoration:underline}
+/* Data and workflow components, including individual module families. */
+.workspace :is(.table-wrap,.ui-table-shell),.desktop-legacy .table-wrap{border-radius:10px;border-color:var(--line)}
+.workspace table,.desktop-legacy table{font-size:13px;line-height:1.45;font-variant-numeric:tabular-nums}
+.workspace th,.desktop-legacy th{font-size:11.5px;font-weight:650;letter-spacing:0;color:var(--muted);background:var(--surface)}
+.workspace :is(th,td),.desktop-legacy :is(th,td){padding:10px 12px;border-color:var(--ref-row-line)}
+.workspace tbody tr:nth-child(even){background:var(--paper)}.workspace tbody tr:hover,.desktop-legacy tbody tr:hover{background:var(--surface)}
+.workspace tbody tr:has(input[type=checkbox]:checked){background:var(--ref-soft-accent)}
+.workspace .ui-table-tools{padding:8px;gap:8px;background:var(--surface);border-color:var(--ref-row-line)}.workspace .ui-table-tools :is(input,button,select){min-height:30px;font-size:12px}.workspace .ui-table-count{font-size:11px}
+.workspace .ui-column-menu{border-radius:8px;box-shadow:var(--ref-float);padding:10px}.workspace .ui-table-shell>.table-wrap{border-radius:0 0 10px 10px}.workspace .ui-table-expanded{border-radius:12px}
+:root[data-density=compact] .workspace :is(th,td){padding:6px 8px;font-size:12px}:root[data-density=compact] .workspace th{font-size:11px}:root[data-density=compact] .workspace .panel{padding:14px}:root[data-density=compact] .workspace .landing-kpi{padding:12px}
+.workspace .tag,.desktop-legacy .tag{border-radius:5px;padding:3px 7px;font-size:11px;font-weight:550;line-height:1.4}
+.workspace :is(.metric,.fp-card,.stat,.r4-kpi,.company-card){border-radius:var(--ref-radius);box-shadow:var(--desktop-elevation)}
+.workspace :is(.metric,.fp-card,.stat,.r4-kpi) strong,.workspace .stat b{font-variant-numeric:tabular-nums;letter-spacing:-.035em;font-weight:650}
+.workspace .module-tabs{gap:4px;padding:4px;border-radius:9px;border:1px solid var(--line);background:var(--surface)}.workspace .module-tabs a{border-radius:6px;font-size:12px;font-weight:550}
+.workspace .ui-page-index{gap:4px;padding-bottom:8px;margin-bottom:16px}.workspace .ui-page-index a{font-size:12px;line-height:1.4}
+.workspace :is(.drop,.pdf-drop,.ap-empty,.ui-empty-decoration){border-radius:10px;background:var(--surface);border-color:var(--ref-control-line)}
+.workspace :is(.notice,.form-error,#error,.ui-busy-indicator){border-radius:8px;font-size:13px;line-height:1.5}.workspace .ui-skeleton{border-radius:10px;padding:16px;gap:8px}.workspace .ui-skeleton span{height:9px;border:0}.workspace .ui-busy-indicator{padding:10px 12px}
+.workspace .ui-toast{padding:12px 14px;border-radius:12px;box-shadow:var(--ref-float);font-size:13px}
+:is(.workspace,.desktop-legacy,.login-page) dialog,.ui-dialog{border-radius:var(--ref-popover-radius);box-shadow:var(--ref-float);color:var(--ink);background:var(--paper);border:1px solid var(--line)}
+:is(.workspace,.desktop-legacy,.login-page) dialog::backdrop{background:rgb(18 28 38 / 28%);backdrop-filter:blur(2px)}
+.workspace .ui-command-results a{border-radius:8px;padding:10px 12px}.workspace .ui-command-results a:hover{background:var(--ref-soft-accent)}
+.workspace :is(.ap-review-workspace,.bank-ledger,.bank-integrity,.ai-subpanel,.ap-docbar){border-radius:var(--ref-radius)}
+.workspace :is(.ap-section-head,.bank-section-head,.ex-head){gap:12px;align-items:center}.workspace :is(.ap-section-head,.bank-section-head,.ex-head) h2{font-size:18px;line-height:1.35;letter-spacing:-.02em}
+.workspace :is(.ap-empty,.bank-integrity-reasons,.ai-status){line-height:1.5}.workspace :is(.r4-stage,.r4-steps li,.landing-priority-row,.landing-recent-row){border-color:var(--ref-row-line)}
+.workspace .desktop-tool-content pre{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.6}
+.login-page .auth-card{border-radius:16px;box-shadow:var(--desktop-elevation)}.login-page .story-main h2{font-weight:650;letter-spacing:-.045em}.login-page .auth-card h1{font-weight:700;letter-spacing:-.04em}
+.desktop-legacy>main>aside{background:var(--nav-glass)}.desktop-legacy>main>aside .brand{margin-bottom:28px}.desktop-legacy #scope-panel{gap:16px}
+/* Responsive adjustments; reduced motion and compact mode are preserved. */
+@media(min-width:781px) and (max-height:750px){.workspace .side-nav{padding-top:12px;gap:4px}.workspace .desktop-brand{min-height:52px;padding-bottom:10px}.workspace .desktop-nav-label{margin-top:8px}.workspace .side-nav .nav-group summary{min-height:32px;padding-block:6px}.workspace .side-nav .nav-item{min-height:30px;padding-block:5px}}
+@media(max-width:1180px){.workspace .landing-hero.premium-lead{grid-template-columns:44px minmax(0,1fr)}.workspace .landing-hero-actions{grid-column:2;justify-content:flex-start;max-width:none}.workspace .desktop-recommend-icon{width:44px;height:44px}.workspace #scope-panel .period-calendar label{grid-template-columns:1fr;gap:3px}}
+@media(max-width:1000px){.workspace .landing-intro{align-items:flex-start}.workspace .landing-intro-actions{max-width:100%}.workspace .ui-header-actions button,.workspace .desktop-support{padding:7px 8px}.workspace .desktop-profile{padding-left:8px}}
+@media(max-width:780px){.workspace .glass-header{padding:8px 12px}.workspace .content{padding:12px 16px 24px}.workspace .ui-header-actions button,.workspace .desktop-support,.workspace .ui-header-actions #ui-search{font-size:0;gap:0;width:34px;height:36px;padding:0;margin:0;border-color:transparent}.workspace .desktop-profile{padding-left:6px;margin-left:0}.workspace .desktop-avatar{width:34px;height:34px}.workspace .top h1,.workspace .desktop-page-title,.workspace .r4-header h1{font-size:30px}.workspace .panel,.workspace .landing-card{padding:16px}.workspace #scope-panel{margin-bottom:20px}.workspace .landing-intro h2{font-size:26px}.workspace .landing-intro-actions{justify-content:flex-start}.workspace .landing-hero.premium-lead{padding:16px;gap:12px}.workspace .landing-kpi strong{font-size:26px}.workspace .side-nav .nav-item{min-height:36px}}
+@media(max-width:560px){.workspace #scope-panel{grid-template-columns:1fr;padding:16px 0}.workspace #scope-panel>div+div{border-left:0;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.workspace #scope-panel .period-calendar label{grid-template-columns:1fr}.workspace .landing-hero.premium-lead{grid-template-columns:40px minmax(0,1fr)}.workspace .desktop-recommend-icon{width:40px;height:40px}.workspace .landing-hero-actions{grid-column:1/-1}.workspace .landing-kpis{gap:8px}.workspace .landing-kpi{padding:12px}.workspace .ui-crumbs{margin-bottom:12px}.workspace .desktop-profile-menu{min-width:190px}.workspace .ui-header-actions button,.workspace .desktop-support,.workspace .ui-header-actions #ui-search{width:30px}.workspace .ui-header-actions{gap:2px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+:root[data-motion=off] *, :root[data-motion=off] *::before,:root[data-motion=off] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media print{.workspace .panel,.workspace .landing-card{box-shadow:none}}
+/* Theme rules use high specificity; keep toolbar chrome deliberately quieter. */
+:root[data-theme] body.workspace .glass-header .ui-header-actions button:not(#ui-search),
+:root[data-theme] body.workspace .glass-header .desktop-support,
+:root[data-theme] body.workspace .ui-crumbs .ui-favorite{background:transparent;border-color:transparent;color:var(--ink);box-shadow:none}
+:root[data-theme] body.workspace .glass-header .ui-header-actions button:not(#ui-search):hover,
+:root[data-theme] body.workspace .glass-header .desktop-support:hover,
+:root[data-theme] body.workspace .ui-crumbs .ui-favorite:hover{background:var(--ref-hover);border-color:transparent}
+:root[data-theme] body.workspace .glass-header #menu-toggle{background:var(--paper);border:1px solid var(--line);color:var(--ink);box-shadow:none;display:grid!important;place-items:center}
+:root[data-theme] body.workspace .glass-header #menu-toggle:hover{background:var(--ref-hover);border-color:var(--ref-control-line)}
+.workspace #menu-toggle svg{display:block;width:18px;height:18px;stroke:currentColor;visibility:visible}
+:root[data-theme] body.workspace .ui-crumbs .ui-favorite[aria-pressed=true]{color:var(--accent);background:var(--ref-soft-accent)}
+:root[data-theme] body.workspace .landing-hero .landing-kicker{color:var(--accent)}
+@media(max-width:780px){:root[data-theme] body.workspace .glass-header .ui-header-actions #ui-search{background:transparent;border-color:transparent}}

@@ -1,0 +1,27 @@
+PROMPT — PORTABLE BANK LAYOUT / ESCRITURA INTELIGENTE V2 (V1 COMPATIBLE)
+
+PORTUGUÊS
+Você está produzindo um layout bancário declarativo para o Escritura Inteligente. Use contract-v2.txt, schema-v2.json, profile-catalog-v2.txt e os exemplos fornecidos. O gerenciador existente já importa JSON/.eslayout, valida, testa, versiona e homologa layouts; não crie outro formato ou módulo.
+
+Escolha o modo pela estrutura real do PDF, não pelo nome do banco:
+- sequential_records: registros iniciados por data e campos em linhas sucessivas.
+- delimited_rows: colunas separadas por |, ;, tab ou duas ou mais posições de espaço.
+- fixed_width_rows: posições de caracteres start/end estáveis.
+- visual_columns: colunas por faixas X normalizadas, medidas a partir das coordenadas reais das palavras. Use para PDFs com tabela visual quando a ordem textual não preserva as colunas.
+
+Use as famílias dos perfis nativos como referência: blocos sequenciais, tabelas com D/C, colunas débito/crédito, extratos com saldos/checkpoints, linhas continuadas e tabelas posicionadas visualmente. Não copie regras específicas nem dados de clientes. Os perfis nativos continuam ativos quando um formato exigir lógica que o V2 não represente.
+
+Analise PDF anonimizado e texto/coordenadas na ordem física original. Identifique marcadores estáveis, período impresso, campos, sinais, saldos, documentos, contrapartes, continuações e linhas informativas. Não inclua CPF/CNPJ, nomes, números de conta, identificadores Pix reais, valores reais, chaves, código, regex, comandos, URLs ou dependências. Não adivinhe faixas X. Não transforme texto incerto em movimentação.
+
+Para visual_columns, mapeie date, description, reference, counterparty, amount/debit/credit e balance por coordenadas observadas. Se uma célula quebrar em linhas seguintes, configure continuation_max_gap de forma conservadora. A continuação entre páginas é desativada por padrão. Para valores, configure decimal/thousands separator, currency_symbols, negative_style e amount_mode corretamente. Para débito/crédito separados, use split; para coluna D/C, suffix_dc; para coluna de direção, direction.
+
+Retorne somente JSON UTF-8 válido, sem Markdown, sem propriedades não previstas e sem comentários. Valide todas as chaves e limites do contrato. A homologação final ocorre no Escritura local, exige teste com PDFs reais de mais de um período e conferência humana de cada lançamento: quantidade, ordem, data, histórico, documento, contraparte, sinal, valor e saldo. Não declare testes não executados. O JSON nunca deve conter o extrato nem dados financeiros de clientes.
+
+ENGLISH
+You are producing a declarative bank statement layout for Escritura Inteligente. Use contract-v2.txt, schema-v2.json, profile-catalog-v2.txt and the examples. The existing manager already imports JSON/.eslayout, validates, tests, versions and approves layouts; do not invent another format or manager.
+
+Choose the mode from the actual PDF structure, not the bank name: sequential_records for date-led multi-line records; delimited_rows for literal separators; fixed_width_rows for stable character offsets; visual_columns for PDF tables with reliable word coordinates. Use native profile families as coverage guidance: sequential blocks, D/C tables, debit/credit columns, balance checkpoints, wrapped cells and visual grids. Native profiles remain active when a layout needs semantics not representable by V2.
+
+Analyze an anonymized PDF and its text/coordinates in physical order. Identify stable markers, printed period, fields, signs, balances, references, counterparties, continuations and informational rows. Never include customer identifiers, account numbers, real Pix identifiers, actual financial values, code, regex, commands, URLs or dependencies. Never guess X ranges or convert uncertain text into transactions.
+
+Return only valid UTF-8 JSON with no Markdown, unknown properties or comments. Validate against the contract. Local approval requires tests with real PDFs from more than one period and human review of every movement: count, source order, date, description, reference, counterparty, sign, amount and balance. Never claim tests not run. The JSON must never contain statement data or customer financial information.

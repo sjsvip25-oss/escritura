@@ -1,0 +1,41 @@
+/* Phase 8.3: motion is opt-in by tier; never delays an operation or hides a result. */
+:root{--motion-fast:120ms;--motion-normal:180ms;--motion-slow:260ms;--motion-ease:cubic-bezier(.2,.75,.25,1)}
+@keyframes ei-enter{from{opacity:.78;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ei-fade{from{opacity:.7}to{opacity:1}}
+@keyframes ei-spin{to{transform:rotate(360deg)}}
+@keyframes ei-shimmer{from{background-position:120% 0}to{background-position:-120% 0}}
+@keyframes ei-row{from{outline-color:var(--accent)}to{outline-color:transparent}}
+:root:not([data-motion=off]) :is(button,.button,.nav-item,.ui-workflow a,.ui-command-results a){transition:background-color var(--motion-fast),border-color var(--motion-fast),color var(--motion-fast)}
+:root:not([data-motion=off]) button:not(:disabled):active{filter:brightness(.94)}
+:root:not([data-motion=off]) .ui-toast{animation:ei-enter var(--motion-normal) var(--motion-ease) both}
+:root:is([data-motion=balanced],[data-motion=full]) :is(.ui-dialog,dialog)[open]{animation:ei-enter var(--motion-normal) var(--motion-ease) both}
+:root:is([data-motion=balanced],[data-motion=full]) .nav-group[open]>.nav-children{animation:ei-fade var(--motion-normal) ease-out both}
+:root:is([data-motion=balanced],[data-motion=full]) .nav-group summary:after{transition:transform var(--motion-normal) var(--motion-ease)}
+:root:is([data-motion=balanced],[data-motion=full]) .ui-page-enter{animation:ei-enter var(--motion-normal) var(--motion-ease) both}
+:root:is([data-motion=balanced],[data-motion=full]) .ui-theme-transition :is(.glass-header,.side-nav,.panel,.metric,.fp-card,.login-card){transition:background-color var(--motion-normal),color var(--motion-normal),border-color var(--motion-normal)}
+:root:is([data-motion=balanced],[data-motion=full]) .ui-edited{outline:2px solid transparent;outline-offset:-2px;animation:ei-row var(--motion-slow) ease-out}
+:root[data-motion=full] :is(.dashboard-kpis,.fp-kpis,.fp-chart)>:is(.metric,.fp-card,svg){animation:ei-fade 300ms ease-out both}
+:root[data-motion=full] .dashboard-kpis>.metric:nth-child(2){animation-delay:35ms}
+:root[data-motion=full] .dashboard-kpis>.metric:nth-child(3){animation-delay:70ms}
+:root[data-motion=full] .dashboard-kpis>.metric:nth-child(4){animation-delay:105ms}
+@media(min-width:781px){:root:is([data-motion=balanced],[data-motion=full]) .workspace-main{transition:grid-template-columns var(--motion-normal) var(--motion-ease)}}
+@media(max-width:780px){:root:is([data-motion=balanced],[data-motion=full]) .side-nav.open{animation:ei-enter var(--motion-normal) var(--motion-ease) both}}
+.ui-busy-indicator{display:flex;align-items:center;gap:9px;padding:10px 12px;margin:8px 0;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:.85rem}
+.ui-busy-dot{width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;flex:none}
+:root:not([data-motion=off]) .ui-busy-dot{animation:ei-spin .8s linear infinite}
+.ui-skeleton{display:grid;gap:9px;padding:16px 12px;background:var(--paper);border-radius:8px;border:1px solid var(--line)}
+.ui-skeleton span{height:10px;background:var(--surface);border-radius:5px;border:1px solid var(--line);width:90%}.ui-skeleton span:nth-child(2){width:65%}.ui-skeleton span:nth-child(3){width:80%}
+:root:is([data-motion=balanced],[data-motion=full]) .ui-skeleton span{background:linear-gradient(90deg,var(--surface),var(--pale),var(--surface));background-size:220% 100%;animation:ei-shimmer 1.4s linear 3}
+.ui-toast-region{position:fixed;right:16px;bottom:16px;z-index:900;width:min(360px,calc(100vw - 32px));display:grid;gap:8px;pointer-events:none}
+.ui-toast{pointer-events:auto;display:flex;align-items:flex-start;gap:10px;padding:12px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:9px;box-shadow:0 4px 20px #0002;font-size:.85rem;overflow-wrap:anywhere}
+.ui-toast.ui-toast-alert{border-left-color:var(--red)}.ui-toast p{margin:0;flex:1}.ui-toast button{flex:none;min-height:28px!important;padding:4px 8px!important}
+.ui-empty-decoration{padding:16px;border:1px dashed var(--line);background:var(--surface);border-radius:9px;color:var(--muted)}
+:root[data-motion=off] *, :root[data-motion=off] *::before,:root[data-motion=off] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Native, determinate progress is driven exclusively by existing values. */
+:root:is([data-motion=balanced],[data-motion=full]) progress::-webkit-progress-value{transition:width 260ms var(--motion-ease)}
+:root:is([data-motion=balanced],[data-motion=full]) progress::-moz-progress-bar{transition:width 260ms var(--motion-ease)}
+
+.ui-toast-region:empty {display:none!important;}
+.ui-toast-region {background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;min-height:0!important;}
