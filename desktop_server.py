@@ -12,6 +12,8 @@ from pathlib import Path
 import socket
 import shutil
 import subprocess
+import tempfile
+import traceback
 import sys
 import time
 import tkinter as tk
@@ -267,8 +269,42 @@ class ServerManager:
         self.root.destroy()
 
 
+def self_test() -> int:
+    """Smoke-test the frozen resources, Python imports, and Portuguese OCR runtime."""
+    report = Path(tempfile.gettempdir()) / "EscrituraServer-selftest.log"
+    try:
+        with tempfile.TemporaryDirectory(prefix="escritura-selftest-") as temporary:
+            data = Path(temporary) / "dados"
+            os.environ["ESCRITURA_DATA"] = str(data)
+            os.environ["ESCRITURA_DOCUMENTS"] = str(data / "documentos_originais")
+            binary = bundled_tesseract()
+            if not binary:
+                raise RuntimeError("Executável Tesseract não foi empacotado.")
+            os.environ["TESSERACT_CMD"] = str(binary)
+            result = subprocess.run(
+                [str(binary), "--list-langs"],
+                cwd=str(binary.parent),
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            if result.returncode != 0 or "por" not in (result.stdout or ""):
+                raise RuntimeError(f"Modelo OCR português indisponível. stdout={result.stdout!r}; stderr={result.stderr!r}")
+            from app import app, STATIC_DIR
+            if not (STATIC_DIR / "index.html").is_file() or not app.routes:
+                raise RuntimeError("Interface web ou rotas não foram incluídas no pacote.")
+        report.write_text("OK: runtime Python, interface web e OCR português disponíveis.", encoding="utf-8")
+        return 0
+    except BaseException:
+        report.write_text(traceback.format_exc(), encoding="utf-8")
+        return 1
+
+
 def main() -> None:
     multiprocessing.freeze_support()
+    if "--self-test" in sys.argv:
+        raise SystemExit(self_test())
     root = tk.Tk()
     ServerManager(root)
     root.mainloop()
