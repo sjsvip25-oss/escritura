@@ -2,7 +2,7 @@
 from pathlib import Path
 from PyInstaller.utils.hooks import collect_all, collect_submodules
 
-ROOT = Path(SPECPATH).resolve().parent.parent
+ROOT = Path.cwd().resolve()  # Build is invoked from the repository root
 datas = [(str(ROOT / "Escritura_Inteligente" / "static"), "Escritura_Inteligente/static")]
 binaries = []
 hiddenimports = collect_submodules("escritura_api")
