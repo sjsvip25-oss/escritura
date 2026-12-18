@@ -92,6 +92,7 @@ def _server_process(stop_event, ready_event, data_dir: str, log_path: str) -> No
     ocr_binary = bundled_tesseract()
     if ocr_binary:
         os.environ["TESSERACT_CMD"] = str(ocr_binary)
+        os.environ["TESSDATA_PREFIX"] = str(ocr_binary.parent / "tessdata")
     Path(data_dir).mkdir(parents=True, exist_ok=True)
     with open(log_path, "a", encoding="utf-8", errors="replace", buffering=1) as log:
         sys.stdout = log
@@ -287,6 +288,7 @@ def self_test() -> int:
             if not binary:
                 raise RuntimeError("Executável Tesseract não foi empacotado.")
             os.environ["TESSERACT_CMD"] = str(binary)
+            os.environ["TESSDATA_PREFIX"] = str(binary.parent / "tessdata")
             result = subprocess.run(
                 [str(binary), "--list-langs"],
                 cwd=str(binary.parent),
