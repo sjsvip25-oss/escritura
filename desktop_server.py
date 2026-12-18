@@ -84,7 +84,8 @@ def _server_process(stop_event, ready_event, data_dir: str, log_path: str) -> No
     # All runtime data is redirected to the user's data directory, never the
     # PyInstaller bundle or Program Files installation directory.
     os.environ["ESCRITURA_DATA"] = data_dir
-    # Preserve an explicitly configured legacy document store; otherwise colocate it with the database.\n    os.environ.setdefault("ESCRITURA_DOCUMENTS", str(Path(data_dir) / "documentos_originais"))
+    # Preserve an explicitly configured legacy document store; otherwise colocate it with the database.
+    os.environ.setdefault("ESCRITURA_DOCUMENTS", str(Path(data_dir) / "documentos_originais"))
     # The desktop manager is intentionally local-only; ignore inherited LAN overrides.
     os.environ["ESCRITURA_HOST"] = HOST
     os.environ["ESCRITURA_PORT"] = str(PORT)
