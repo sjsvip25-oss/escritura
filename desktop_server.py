@@ -14,7 +14,7 @@ import subprocess
 import sys
 import time
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, filedialog
 import webbrowser
 
 APP_TITLE = "Escritura Inteligente Server"
@@ -111,7 +111,10 @@ class ServerManager:
         self.stop_button.grid(row=0, column=1, padx=5, pady=4)
         tk.Button(buttons, text="Abrir sistema", width=18, command=self.open_system).grid(row=1, column=0, padx=5, pady=4)
         tk.Button(buttons, text="Abrir pasta de dados", width=18, command=self.open_data).grid(row=1, column=1, padx=5, pady=4)
+        tk.Button(buttons, text="Selecionar pasta de dados", width=38, command=self.choose_data).grid(row=2, column=0, columnspan=2, padx=5, pady=4)
 
+        self.data_label = tk.StringVar(value=f"Dados: {self.data_dir}")
+        tk.Label(root, textvariable=self.data_label, wraplength=520, justify="left", anchor="w").pack(fill="x", padx=18, pady=(0, 5))
         self.address = tk.StringVar(value=URL)
         tk.Label(root, textvariable=self.address, fg="#2457a7").pack(pady=(2, 8))
         tk.Label(root, text="Registro de inicialização", anchor="w").pack(fill="x", padx=18)
@@ -170,6 +173,23 @@ class ServerManager:
             webbrowser.open(URL)
         else:
             messagebox.showinfo(APP_TITLE, "Inicie o servidor antes de abrir o sistema.")
+
+    def choose_data(self):
+        selected = filedialog.askdirectory(title="Selecione a pasta que contém base.sqlite3", initialdir=str(self.data_dir))
+        if not selected:
+            return
+        candidate = Path(selected).expanduser().resolve()
+        if not (candidate / "base.sqlite3").is_file():
+            if not messagebox.askyesno(APP_TITLE, "Esta pasta não contém base.sqlite3. Deseja utilizá-la para uma instalação nova?"):
+                return
+        if self.process and self.process.is_alive():
+            messagebox.showwarning(APP_TITLE, "Pare o servidor antes de alterar a pasta de dados.")
+            return
+        self.data_dir = candidate
+        self.log_path = self.data_dir / "server.log"
+        save_settings(self.data_dir)
+        self.data_label.set(f"Dados: {self.data_dir}")
+        self.refresh_log()
 
     def open_data(self):
         self.data_dir.mkdir(parents=True, exist_ok=True)
