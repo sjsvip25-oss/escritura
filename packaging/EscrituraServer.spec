@@ -8,7 +8,7 @@ binaries = []
 hiddenimports = collect_submodules("escritura_api")
 
 # These packages include native extensions or runtime-loaded resources.
-for package in ("fitz", "rapidfuzz", "lxml", "cryptography", "pytesseract"):
+for package in ("fitz", "rapidfuzz", "lxml", "cryptography", "pytesseract", "PIL"):
     package_datas, package_binaries, package_hidden = collect_all(package)
     datas += package_datas
     binaries += package_binaries
