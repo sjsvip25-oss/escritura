@@ -9,7 +9,6 @@ import json
 import multiprocessing
 import os
 from pathlib import Path
-import socket
 import shutil
 import subprocess
 import tempfile
@@ -87,8 +86,9 @@ def _server_process(stop_event, ready_event, data_dir: str, log_path: str) -> No
     # PyInstaller bundle or Program Files installation directory.
     os.environ["ESCRITURA_DATA"] = data_dir
     os.environ["ESCRITURA_DOCUMENTS"] = str(Path(data_dir) / "documentos_originais")
-    os.environ.setdefault("ESCRITURA_HOST", HOST)
-    os.environ.setdefault("ESCRITURA_PORT", str(PORT))
+    # The desktop manager is intentionally local-only; ignore inherited LAN overrides.
+    os.environ["ESCRITURA_HOST"] = HOST
+    os.environ["ESCRITURA_PORT"] = str(PORT)
     ocr_binary = bundled_tesseract()
     if ocr_binary:
         os.environ["TESSERACT_CMD"] = str(ocr_binary)
@@ -221,9 +221,10 @@ class ServerManager:
 
     def is_ready(self) -> bool:
         try:
-            with socket.create_connection((HOST, PORT), timeout=0.3):
-                return True
-        except OSError:
+            with urllib.request.urlopen(URL + "static/product.json", timeout=0.5) as response:
+                product = json.loads(response.read().decode("utf-8"))
+                return response.status == 200 and product.get("name") == "Escritura Inteligente"
+        except (OSError, ValueError, KeyError):
             return False
 
     def refresh(self):
