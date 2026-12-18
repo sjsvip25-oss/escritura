@@ -4,6 +4,10 @@ from PyInstaller.utils.hooks import collect_all, collect_submodules
 
 ROOT = Path.cwd().resolve()  # Build is invoked from the repository root
 datas = [(str(ROOT / "Escritura_Inteligente" / "static"), "Escritura_Inteligente/static")]
+tesseract_runtime = ROOT / "packaging" / "tesseract"
+if not (tesseract_runtime / "tesseract.exe").is_file():
+    raise RuntimeError("Tesseract runtime must be prepared before the PyInstaller build.")
+datas.append((str(tesseract_runtime), "tesseract"))
 binaries = []
 hiddenimports = collect_submodules("escritura_api")
 
