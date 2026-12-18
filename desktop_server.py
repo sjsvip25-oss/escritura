@@ -10,6 +10,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import socket
+import shutil
 import subprocess
 import sys
 import time
@@ -64,6 +65,19 @@ def save_settings(data_dir: Path) -> None:
     temporary.replace(target)
 
 
+def bundled_tesseract() -> Path | None:
+    """Locate the private OCR runtime shipped beside the frozen application."""
+    if getattr(sys, "frozen", False):
+        runtime_root = Path(getattr(sys, "_MEIPASS", Path(sys.executable).resolve().parent))
+        candidate = runtime_root / "tesseract" / "tesseract.exe"
+    else:
+        candidate = Path(__file__).resolve().parent / "packaging" / "tesseract" / "tesseract.exe"
+    if candidate.is_file():
+        return candidate
+    discovered = shutil.which("tesseract")
+    return Path(discovered).resolve() if discovered else None
+
+
 def _server_process(stop_event, ready_event, data_dir: str, log_path: str) -> None:
     # All runtime data is redirected to the user's data directory, never the
     # PyInstaller bundle or Program Files installation directory.
@@ -71,6 +85,9 @@ def _server_process(stop_event, ready_event, data_dir: str, log_path: str) -> No
     os.environ["ESCRITURA_DOCUMENTS"] = str(Path(data_dir) / "documentos_originais")
     os.environ.setdefault("ESCRITURA_HOST", HOST)
     os.environ.setdefault("ESCRITURA_PORT", str(PORT))
+    ocr_binary = bundled_tesseract()
+    if ocr_binary:
+        os.environ["TESSERACT_CMD"] = str(ocr_binary)
     Path(data_dir).mkdir(parents=True, exist_ok=True)
     with open(log_path, "a", encoding="utf-8", errors="replace", buffering=1) as log:
         sys.stdout = log
