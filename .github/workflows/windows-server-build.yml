@@ -60,6 +60,14 @@ jobs:
           }
       - name: Build Windows application
         run: python -m PyInstaller --clean --noconfirm packaging/EscrituraServer.spec
+      - name: Smoke-test frozen Windows application
+        shell: pwsh
+        run: |
+          $exe = Join-Path $env:GITHUB_WORKSPACE 'dist/EscrituraServer/EscrituraServer.exe'
+          $process = Start-Process -FilePath $exe -ArgumentList '--self-test' -Wait -PassThru
+          $report = Join-Path $env:TEMP 'EscrituraServer-selftest.log'
+          if (Test-Path $report) { Get-Content $report }
+          if ($process.ExitCode -ne 0) { throw "Frozen application smoke test failed with exit code $($process.ExitCode)." }
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
       - name: Build installer
