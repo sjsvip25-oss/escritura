@@ -1,0 +1,4 @@
+-r requirements.txt
+Pillow==12.3.0
+pytesseract==0.3.13
+packaging==25.0

@@ -1,0 +1,11 @@
+ESCRITURA INTELIGENTE / SONE — RELEASE 1
+Versão candidata 2.0.0-rc.1 (base M.11)
+
+Não há nova migração SQLite: schema 17. Não inclui dados de produção.
+Antes de atualizar: encerre o sistema, faça backup integral e verificável,
+preserve o código M.11 e ensaie em uma cópia de teste independente.
+Consulte docs/R1_INSTALACAO.md para instalação, atualização e rollback.
+Consulte docs/R1_INDICE.md para a documentação vigente.
+Consulte docs/R1_VALIDACAO.md para testes e pendências.
+Inicie pelo lançador habitual da raiz; não use o aplicativo legado por engano.
+Não implante em produção sem homologação do escritório.
