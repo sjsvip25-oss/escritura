@@ -36,6 +36,33 @@ jobs:
         run: python -m compileall -q .
       - name: Run regression tests
         run: python -m pytest -q
+      - name: Prepare bundled Tesseract OCR
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = Join-Path $env:RUNNER_TEMP 'tesseract-setup.exe'
+          $setupUrl = 'https://github.com/tesseract-ocr/tesseract/releases/download/5.5.0/tesseract-ocr-w64-setup-5.5.0.20241111.exe'
+          Invoke-WebRequest -Uri $setupUrl -OutFile $setup
+          $expected = 'F3FC4236425B690C8BE756F35793F77394EE004BE0A6460A440C754D892F68BC'
+          $actual = (Get-FileHash -Algorithm SHA256 $setup).Hash
+          if ($actual -ne $expected) { throw "Tesseract installer SHA-256 mismatch: $actual" }
+          $install = Join-Path $env:RUNNER_TEMP 'Tesseract-OCR'
+          $proc = Start-Process -FilePath $setup -ArgumentList @('/S', "/D=$install") -Wait -PassThru
+          if ($proc.ExitCode -ne 0 -or -not (Test-Path (Join-Path $install 'tesseract.exe'))) { throw 'Tesseract silent installation failed.' }
+          $bundle = Join-Path $env:GITHUB_WORKSPACE 'packaging/tesseract'
+          New-Item -ItemType Directory -Force -Path $bundle | Out-Null
+          Copy-Item -Path (Join-Path $install '*') -Destination $bundle -Recurse -Force
+          $tessdata = Join-Path $bundle 'tessdata'
+          New-Item -ItemType Directory -Force -Path $tessdata | Out-Null
+          $por = Join-Path $env:RUNNER_TEMP 'por.traineddata'
+          $porUrl = 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/por.traineddata'
+          Invoke-WebRequest -Uri $porUrl -OutFile $por
+          $blob = (git hash-object $por).Trim()
+          if ($blob -ne 'e9f373e95c66b4bf557c263721ef31f78e5bc301') { throw "Portuguese OCR model Git blob mismatch: $blob" }
+          Copy-Item $por (Join-Path $tessdata 'por.traineddata') -Force
+          if (-not (Test-Path (Join-Path $bundle 'LICENSE.txt'))) {
+            Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/tesseract-ocr/tesseract/5.5.0/LICENSE' -OutFile (Join-Path $bundle 'LICENSE.txt')
+          }
       - name: Build Windows application
         run: python -m PyInstaller --clean --noconfirm packaging/EscrituraServer.spec
       - name: Install Inno Setup
