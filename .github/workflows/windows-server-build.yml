@@ -5,17 +5,10 @@ on:
   push:
     branches:
       - feature/windows-server-installer
-    paths:
-      - "**/*.py"
-      - "tests/**"
-      - "docs/WINDOWS_SERVER_DISTRIBUTION.md"
-      - "run_phase2.py"
-      - "packaging/**"
-      - ".github/workflows/windows-server-build.yml"
-      - "requirements*.txt"
-      - "app.py"
-      - "escritura_api/**"
-      - "Escritura_Inteligente/static/**"
+
+concurrency:
+  group: windows-server-installer-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
