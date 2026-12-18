@@ -12,7 +12,6 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
-import threading
 import traceback
 import urllib.request
 import sys
@@ -274,16 +273,14 @@ class ServerManager:
 
 
 def self_test() -> int:
-    """Smoke-test the frozen resources, supervised web server, and Portuguese OCR runtime."""
+    """Smoke-test the frozen manager, spawned backend, browser assets and Portuguese OCR."""
     report = Path(tempfile.gettempdir()) / "EscrituraServer-selftest.log"
-    server_thread = None
-    stop_event = None
+    root = None
+    manager = None
     try:
         with tempfile.TemporaryDirectory(prefix="escritura-selftest-") as temporary:
-            data = Path(temporary) / "dados"
-            os.environ["ESCRITURA_DATA"] = str(data)
-            os.environ["ESCRITURA_DOCUMENTS"] = str(data / "documentos_originais")
-            os.environ["ESCRITURA_PORT"] = "18765"
+            # Isolate test data and settings from any user profile on the build runner.
+            os.environ["LOCALAPPDATA"] = str(Path(temporary) / "profile")
             binary = bundled_tesseract()
             if not binary:
                 raise RuntimeError("Executável Tesseract não foi empacotado.")
@@ -300,34 +297,35 @@ def self_test() -> int:
             if result.returncode != 0 or "por" not in (result.stdout or ""):
                 raise RuntimeError(f"Modelo OCR português indisponível. stdout={result.stdout!r}; stderr={result.stderr!r}")
 
-            from run_phase2 import main as run_server
-            stop_event = threading.Event()
-            ready_event = threading.Event()
-            server_thread = threading.Thread(
-                target=run_server,
-                kwargs={"stop_event": stop_event, "ready_event": ready_event},
-                name="EscrituraServerSmokeTest",
-                daemon=True,
-            )
-            server_thread.start()
-            if not ready_event.wait(timeout=60):
+            root = tk.Tk()
+            root.withdraw()
+            manager = ServerManager(root)
+            manager.start()
+            deadline = time.monotonic() + 60
+            while time.monotonic() < deadline:
+                if manager.ready_event and manager.ready_event.is_set():
+                    break
+                if manager.process and not manager.process.is_alive():
+                    raise RuntimeError(f"Backend encerrou durante a inicialização (código {manager.process.exitcode}).")
+                time.sleep(0.1)
+            else:
                 raise RuntimeError("O backend não ficou pronto em 60 segundos.")
-            with urllib.request.urlopen("http://127.0.0.1:18765/static/index.html", timeout=10) as response:
+
+            with urllib.request.urlopen(URL + "static/index.html", timeout=10) as response:
                 if response.status != 200 or "html" not in response.headers.get("Content-Type", "").lower():
                     raise RuntimeError(f"Interface web respondeu inesperadamente: HTTP {response.status}.")
-            stop_event.set()
-            server_thread.join(timeout=30)
-            if server_thread.is_alive():
+            if not manager.stop(quiet=True):
                 raise RuntimeError("O backend não encerrou após o sinal gracioso de parada.")
-        report.write_text("OK: servidor FastAPI, interface web, encerramento gracioso e OCR português disponíveis.", encoding="utf-8")
+        report.write_text("OK: aplicativo congelado, processo filho, servidor FastAPI, interface web, encerramento gracioso e OCR português disponíveis.", encoding="utf-8")
         return 0
     except BaseException:
-        if stop_event is not None:
-            stop_event.set()
-        if server_thread is not None:
-            server_thread.join(timeout=10)
+        if manager is not None and manager.process is not None:
+            manager.stop(quiet=True)
         report.write_text(traceback.format_exc(), encoding="utf-8")
         return 1
+    finally:
+        if root is not None:
+            root.destroy()
 
 def main() -> None:
     multiprocessing.freeze_support()
