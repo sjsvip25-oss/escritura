@@ -41,9 +41,14 @@ jobs:
           $expected = 'F3FC4236425B690C8BE756F35793F77394EE004BE0A6460A440C754D892F68BC'
           $actual = (Get-FileHash -Algorithm SHA256 $setup).Hash
           if ($actual -ne $expected) { throw "Tesseract installer SHA-256 mismatch: $actual" }
-          $install = Join-Path $env:RUNNER_TEMP 'Tesseract-OCR'
-          $proc = Start-Process -FilePath $setup -ArgumentList @('/S', "/D=$install") -Wait -PassThru
-          if ($proc.ExitCode -ne 0 -or -not (Test-Path (Join-Path $install 'tesseract.exe'))) { throw 'Tesseract silent installation failed.' }
+          $install = Join-Path $env:ProgramFiles 'Tesseract-OCR'
+          if (Test-Path $install) { Remove-Item $install -Recurse -Force }
+          $proc = Start-Process -FilePath $setup -ArgumentList '/S' -Wait -PassThru
+          if ($proc.ExitCode -ne 0) { throw "Tesseract silent installer exited with code $($proc.ExitCode)." }
+          if (-not (Test-Path (Join-Path $install 'tesseract.exe'))) {
+            Get-ChildItem $env:ProgramFiles -Directory | Select-Object -ExpandProperty FullName
+            throw "Tesseract executable not found in expected directory: $install"
+          }
           $bundle = Join-Path $env:GITHUB_WORKSPACE 'packaging/tesseract'
           New-Item -ItemType Directory -Force -Path $bundle | Out-Null
           Copy-Item -Path (Join-Path $install '*') -Destination $bundle -Recurse -Force
