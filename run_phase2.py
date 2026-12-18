@@ -1,4 +1,5 @@
 """Official local launcher. Preflight and backup precede application import."""
+import asyncio
 import os
 import ipaddress
 from pathlib import Path
@@ -25,20 +26,38 @@ def server_options():
     return dict(host=host, port=port, ssl_certfile=cert, ssl_keyfile=key, reload=False, proxy_headers=False, access_log=False)
 
 
-def main():
+def main(stop_event=None, ready_event=None):
+    """Run the normal preflight/backup path and optionally accept a supervisor stop signal."""
     options = server_options()
     data, database, storage, root = paths()
     with exclusive_data_lock(data):
         result = preflight(database, storage, root)
         if result: print('Backup de segurança verificado:',result,flush=True)
         if (data/'senha-local.txt').is_file(): print('ATENÇÃO: altere a senha antiga do administrador no painel.',flush=True)
-        # Import before uvicorn starts so the interactive setup runs in the terminal.
+        # Import before the server starts so migrations and setup complete under the data lock.
         from app import app, DB, PDF_STORAGE
         from performance_engine import start_scheduler, stop_scheduler
         start_scheduler(DB, PDF_STORAGE.root)
         try:
-            uvicorn.run(app, **options)
+            if stop_event is None and ready_event is None:
+                # Preserve the existing CLI behavior for batch files and operators.
+                uvicorn.run(app, **options)
+            else:
+                server = uvicorn.Server(uvicorn.Config(app, **options))
+
+                async def supervised_serve():
+                    task = asyncio.create_task(server.serve())
+                    while not task.done():
+                        if stop_event is not None and stop_event.is_set():
+                            server.should_exit = True
+                        if server.started and ready_event is not None and not ready_event.is_set():
+                            ready_event.set()
+                        await asyncio.sleep(0.1)
+                    await task
+
+                asyncio.run(supervised_serve())
         finally:
             stop_scheduler()
+
 
 if __name__ == '__main__': main()
