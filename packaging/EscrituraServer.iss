@@ -1,4 +1,4 @@
-# Inno Setup installer. User data lives under LocalAppData and is not removed on uninstall.
+; Inno Setup installer. User data lives under LocalAppData and is not removed on uninstall.
 #define AppName "Escritura Inteligente Server"
 #define AppVersion "2.0.0-rc.5"
 #define AppPublisher "SONE"
